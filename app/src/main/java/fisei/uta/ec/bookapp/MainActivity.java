@@ -7,7 +7,9 @@ import android.os.Bundle;
 import androidx.appcompat.widget.Toolbar;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
+import androidx.appcompat.app.AlertDialog;
 
 import com.google.android.material.snackbar.Snackbar;
 
@@ -30,7 +32,6 @@ public class MainActivity extends AppCompatActivity
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
-        // Si es la primera vez que se crea, instanciamos el fragmento
         if (savedInstanceState == null && findViewById(R.id.fragmentContainer) != null) {
             contactsFragment = new ContactsFragment();
             FragmentTransaction transaction =
@@ -38,17 +39,41 @@ public class MainActivity extends AppCompatActivity
             transaction.add(R.id.fragmentContainer, contactsFragment);
             transaction.commit();
         } else if (findViewById(R.id.fragmentContainer) != null) {
-            // Si ya existe (recreación), intentamos encontrarlo en el contenedor
             contactsFragment = (ContactsFragment) getSupportFragmentManager()
                     .findFragmentById(R.id.fragmentContainer);
         }
     }
 
     @Override
+    public void onBackPressed() {
+        Fragment currentFragment = getSupportFragmentManager().findFragmentById(R.id.fragmentContainer);
+        
+        if (currentFragment instanceof AddEditFragment) {
+            AddEditFragment addEditFragment = (AddEditFragment) currentFragment;
+            if (addEditFragment.hasChanges()) {
+                showUnsavedChangesDialog();
+                return;
+            }
+        }
+        super.onBackPressed();
+    }
+
+    private void showUnsavedChangesDialog() {
+        new AlertDialog.Builder(this)
+            .setTitle(R.string.unsaved_changes_title)
+            .setMessage(R.string.unsaved_changes_message)
+            .setPositiveButton(R.string.action_exit, (dialog, which) -> {
+                getSupportFragmentManager().popBackStack();
+            })
+            .setNegativeButton(R.string.action_continue, null)
+            .show();
+    }
+
+    @Override
     public void onContactSelected(Uri contactUri){
         if (findViewById(R.id.fragmentContainer) != null)
             displayContact(contactUri, R.id.fragmentContainer);
-        else{
+        else {
             getSupportFragmentManager().popBackStack();
             displayContact(contactUri, R.id.rightPaneContainer);
         }
@@ -115,7 +140,7 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     public void onAddEditComplete(Uri contactUri){
-        getSupportFragmentManager().popBackStack(); // Elimina el AddEditFragment
+        getSupportFragmentManager().popBackStack(); 
         ensureContactsFragmentVisible();
 
         if (contactsFragment != null) {
@@ -128,12 +153,10 @@ public class MainActivity extends AppCompatActivity
         }
     }
 
-    // Método auxiliar para asegurar que la referencia al fragmento de lista no sea nula
     private void ensureContactsFragmentVisible() {
         if (contactsFragment == null) {
             contactsFragment = (ContactsFragment) getSupportFragmentManager()
                     .findFragmentById(R.id.fragmentContainer);
         }
     }
-
 }

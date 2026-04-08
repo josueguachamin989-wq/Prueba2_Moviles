@@ -1,0 +1,26 @@
+ANÁLISIS DE LA APLICACIÓN - FASE 2
+
+1. Proceso de guardado de un contacto:
+   - El usuario pulsa el FloatingActionButton en 'AddEditFragment'.
+   - Se ejecuta el método 'validateInputs()' que normaliza el teléfono eliminando espacios y guiones mediante expresiones regulares (replaceAll("[\\s-]", "")) y verifica que tenga 10 dígitos.
+   - Se crea un objeto 'ContentValues' con la información de los campos.
+   - El fragmento utiliza 'getContentResolver().insert()' (o update) enviando los datos al 'AddressBookContentProvider'.
+   - El 'AddressBookContentProvider' utiliza el 'AddressBookDatabaseHelper' para escribir físicamente en la base de datos SQLite.
+   - Tras el éxito, se notifica el cambio a la URI y se invoca al listener 'onAddEditComplete' en 'MainActivity' para cerrar el fragmento y actualizar la lista.
+
+2. Almacenamiento de datos:
+   - Los datos se almacenan de forma persistente en una base de datos local SQLite.
+   - Componentes:
+     * 'AddressBookDatabaseHelper': Crea y gestiona la estructura de las tablas.
+     * 'DatabaseDescription': Define el contrato (nombres de tablas y columnas).
+     * 'AddressBookContentProvider': Intermediario que gestiona el acceso a los datos mediante URIs.
+
+3. Navegación entre pantallas/fragments:
+   - La navegación es gestionada centralizadamente por 'MainActivity'.
+   - Se utiliza 'FragmentManager' y 'FragmentTransaction' para realizar transiciones tipo 'replace'.
+   - Los fragmentos se comunican con la Activity mediante Interfaces (Listener Pattern).
+   - Se utiliza 'addToBackStack(null)' para permitir que el botón de retroceso funcione correctamente.
+
+4. Problemas de operaciones costosas en la interfaz (UI):
+   - El problema principal es el ANR (Application Not Responding).
+   - Si una operación (como leer mil contactos o acceder a internet) tarda más de 5 segundos en el hilo principal, Android congela la app y muestra un mensaje de cierre. Por eso en esta app se usan 'Loaders' para cargar datos en segundo plano.

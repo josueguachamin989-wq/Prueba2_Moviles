@@ -1,0 +1,18 @@
+JUSTIFICACIÓN DE CAMBIOS - FASE 2
+
+1. ¿Dónde realizó los cambios?
+   - Los cambios principales se realizaron en 'AddEditFragment.java' (lógica de validación, normalización y detección de cambios) y 'MainActivity.java' (gestión del botón atrás y diálogos). También se actualizaron 'strings.xml' y 'activity_main.xml' (colores).
+
+2. ¿Por qué eligió ese lugar?
+   - 'AddEditFragment' es el componente encargado de la entrada de datos, por lo que es el lugar lógico para normalizar el teléfono y validar los campos antes de que lleguen a la base de datos.
+   - 'MainActivity' es el host de los fragmentos y controla el flujo de la aplicación; por tanto, es el encargado de interceptar el evento 'onBackPressed' para proteger los datos no guardados del fragmento actual.
+
+3. ¿Qué problemas encontró?
+   - El primer problema fue que al rotar la pantalla o volver de una edición, la referencia al fragmento de la lista en la Activity se perdía (NullPointerException).
+   - Otro reto fue la detección de cambios: si el usuario borraba un texto y lo volvía a escribir idéntico al original, no debía saltar la alerta.
+   - La normalización del teléfono requería que la validación fuera flexible en la entrada pero estricta en el guardado.
+
+4. ¿Cómo los resolvió?
+   - Se implementó el método 'hasChanges()' en el fragmento que compara los valores actuales de los EditText con variables 'original' capturadas al cargar el contacto.
+   - Se utilizó la función 'replaceAll("[\\s-]", "")' de Java para limpiar el string del teléfono de caracteres no numéricos antes de la validación de longitud.
+   - En 'MainActivity', se sobreescribió 'onBackPressed' y se utilizó 'instanceof' para verificar si el fragmento visible era el de edición y si este reportaba cambios pendientes, mostrando un 'AlertDialog' en caso afirmativo.
